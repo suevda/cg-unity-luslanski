@@ -26,7 +26,7 @@ Custom shaders are hand-written HLSL (no Shader Graph). The whole scene is gener
 
 ## Screenshots
 
-Rendered by `Tools > Capture README Screenshots` (edit mode: particles, runtime textures and the Mixamo animation aren't shown).
+Edit-mode renders (particles, runtime textures and the Mixamo animation aren't shown).
 
 | | |
 |---|---|
@@ -44,61 +44,58 @@ Rendered by `Tools > Capture README Screenshots` (edit mode: particles, runtime 
 | Left mouse button | Interact: knock a crate over / speed up a planet (aim with the `+` crosshair) |
 | C | Switch perspective ↔ orthographic top-down camera |
 | Esc or P | Pause menu (Resume / Restart / Main Menu). In the browser the first Esc only releases the mouse, so use **P** there |
-| F1 or ` (backquote) | Debug overlay: FPS, toggle shadows and post-processing (F1 opens help in Chrome, so use ` there) |
 
 ---
 
 ## Topic mapping
 
-[M] = mandatory, [B] = bonus. Paths are relative to `Assets/_Project/`. Everything is in the scene `Scenes/Courtyard.unity`
+[M] = mandatory, [B] = bonus. Paths are relative to `Assets/_Project/`. Everything is in `Scenes/Courtyard.unity`
 unless noted otherwise. GameObject names are the ones the builder creates.
 
-| # | Topic | Scene / GameObject | Script / Shader / Asset | How it works |
+| # | Topic | GameObject | Script / Shader / Asset | How it works |
 |---|---|---|---|---|
 | **Transformations** |||||
-| 1 | [M] Transform hierarchy + local rotation | `Orrery/Sun/Planet/Moon` | `Scripts/Orbit.cs` | Each body rotates its own `localRotation` (`localRotation * AngleAxis`). Children are offset, so the parent's rotation carries them along their orbit: World(Moon) = M_Sun · M_Planet · M_Moon. Scale is inherited too (Moon world size 1 · 0.35 · 0.4). |
-| 2 | [M] localPosition vs world position | `GameUI` | `Scripts/OrreryLabel.cs` | Label drawn next to the Moon: `localPosition` stays (1.6, 0, 0) while `position` (world) changes every frame. Placed with `Camera.WorldToScreenPoint`. |
-| 3 | [M] Translate + rotate + scale every frame with `Time.deltaTime` | `Crystal (Spinner)` | `Scripts/Spinner.cs` | Bobbing with sin(t), `Rotate(speed · dt)`, pulsing `localScale`. The clock is advanced by `deltaTime`, so it freezes when paused. |
-| 4 | [M] Quaternions: Slerp toward move direction | `Player` | `Scripts/PlayerController.cs` | `Quaternion.Slerp(current, LookRotation(moveDir), 1 − e^(−k·dt))`, frame-rate independent. |
-| 5 | [M] Quaternions: camera `LookRotation` | `Main Camera` | `Scripts/CameraController.cs` | `Quaternion.LookRotation(pivot − cameraPos)`. Top-down view: `LookRotation(down, forward)`. |
-| 6 | [B] Manual follow camera with vectors | `Main Camera` | `Scripts/CameraController.cs` | Spherical → Cartesian offset from yaw/pitch (sin/cos), `pivot + dir · distance`, Lerp smoothing, SphereCast against walls. No Cinemachine. |
-| 7 | [M] Perspective ↔ orthographic at runtime | `Main Camera` (key C) | `Scripts/CameraController.cs` | Toggles `Camera.orthographic` (swaps the projection matrix) and moves the camera to a top-down view. |
+| 1 | [M] Hierarchy + local rotation | `Orrery/Sun/Planet/Moon` | `Scripts/Orbit.cs` | Each body spins its own `localRotation` (`*= Quaternion.AngleAxis`). Children sit at an offset, so a spinning parent carries them around: World(Moon) = M_Sun · M_Planet · M_Moon. Scale is inherited too. |
+| 2 | [M] localPosition vs world position | `UI` | `Scripts/OrreryLabel.cs` | Label next to the Moon: `localPosition` stays (1.6, 0, 0), `position` changes every frame. Placed with `Camera.WorldToScreenPoint`. |
+| 3 | [M] Translate + rotate + scale with `Time.deltaTime` | `Crystal` | `Scripts/Spinner.cs` | Bobs with sin(t), `Rotate(speed · dt)`, pulsing `localScale`. |
+| 4 | [M] Quaternion.Slerp toward the move direction | `Player` | `Scripts/PlayerController.cs` | `Slerp(current, LookRotation(direction), turnSpeed · dt)`. |
+| 5 | [M] Camera `Quaternion.LookRotation` | `Main Camera` | `Scripts/CameraController.cs` | `LookRotation(player − camera)`; top-down: `LookRotation(down, forward)`. |
+| 6 | [B] Manual follow camera with vectors | `Main Camera` | `Scripts/CameraController.cs` | Offset from yaw/pitch with sin/cos, `pivot + direction · distance`, smoothed with `Lerp`. |
+| 7 | [M] Perspective ↔ orthographic at runtime (C) | `Main Camera` | `Scripts/CameraController.cs` | Toggles `Camera.orthographic` (another projection matrix) and moves above the player. |
 | **Modeling** |||||
-| 8 | [M] Own Blender model (UV-unwrapped, ~500 tris) | `Lantern` | `Models/Lantern.fbx` (+ `Lantern.blend`) | Modelled and unwrapped in Blender (spec in `Models/README_Lantern.txt`). The builder generates lightmap UVs (UV2) on import because the lantern is static. |
-| 9 | [M] Procedural mesh with the Mesh API | `Ground (ProceduralTerrain)` | `Scripts/ProceduralTerrain.cs` | 69×69 vertex grid: `vertices`, `triangles` (2 per quad, clockwise), `normals` (central differences), `uv` + `uv2`. Heights = Perlin × edge mask: flat inside the walls, hilly outside. Saved as `Models/CourtyardGround.asset`, so it can be static and lightmapped. |
-| 10 | [M] Own cubic Bézier (De Casteljau) + Gizmos, object follows it | `DronePath (Bezier)`, `Drone` | `Scripts/BezierPath.cs` | 4 control points; De Casteljau = 3 rounds of Lerp. The second segment uses mirrored handles (2P3−P2, 2P0−P1) → a smooth (C1) closed loop. `OnDrawGizmos` draws the curve and its handles. The drone faces the tangent. |
+| 8 | [M] Own Blender model (UV-unwrapped, ~500 tris) | `Lantern` | `Models/Lantern.fbx` | Made in Blender, spec in `Models/README_Lantern.txt`. |
+| 9 | [M] Procedural mesh (Mesh API) | `Ground` | `Scripts/ProceduralTerrain.cs` | 57×57 vertex grid: `vertices`, `triangles` (2 per square, clockwise), `uv`, `RecalculateNormals()`. Height = Perlin × edge factor: flat inside the walls, steep hills outside. |
+| 10 | [M] Own cubic Bézier (De Casteljau) + Gizmos + follower | `Drone Path`, `Drone` | `Scripts/BezierPath.cs` | De Casteljau = Lerp three times. The way back uses mirrored handles (2·P3 − P2, 2·P0 − P1), so the loop has no corner. The drone faces along the curve. |
 | **Texture mapping** |||||
-| 11 | [M] PBR material: albedo + normal + metallic/smoothness + AO | `Lantern` | `Materials/LanternPBR.mat` (URP/Lit), textures in `Textures/Lantern/` | The builder packs Metallic (R) + 1 − Roughness (A) into `Textures/Generated/Lantern_MetallicSmoothness.png`, as URP expects. The normal map is imported as a Normal Map; data maps are imported as linear (not sRGB). |
-| 12 | [M] Deliberate tiling / offset | `Ground` | `Materials/FloorTiles.mat` | Ground UVs run 0..1 over 34 m; the Patio Tiles texture covers 2.15 m of real floor (5×5 tiles). **Tiling 16** → one repeat per 2.125 m, so the tiles appear at their real-world size (about 43 cm). **Offset 0.5** puts the centre of a repeat, not its edge, under the orrery (the focal point). |
-| 13 | [M] Animated (scrolling) UVs | `Fountain/Water` | `Shaders/Water.shader` | `uv + speed · _Time.y`, two noise layers scrolling in different directions and scales. |
-| 14 | [M] Procedural `Texture2D` at runtime | `Crates/Crate_*` | `Scripts/ProceduralTexture.cs` | Checkerboard generated pixel by pixel in `Start()`, mipmapped and trilinear-filtered, assigned to `_BaseMap`. |
-| 15 | [M] Panoramic skybox (CC0) + filtering/mipmap settings | Lighting → Skybox | `Materials/SkyboxDusk.mat` (Skybox/Panoramic), `Textures/Skybox/Skybox.hdr` | Import settings set in code (`CourtyardBuilder.PrepareImports`). Reasoning in [Filtering & mipmaps](#filtering--mipmaps). |
-| 16 | [B] Generated normal map + seamless noise | Orrery bodies, water | `Textures/Generated/*.png` | Height (seamless Perlin) → tangent-space normal via finite differences; RGB = n·0.5 + 0.5. |
+| 11 | [M] PBR: albedo + normal + metallic/smoothness + AO | `Lantern` | `Materials/Lantern.mat` (URP/Lit), `Textures/Lantern/` | Metallic in R and smoothness (1 − roughness) in A of one texture, as URP expects. Normal map imported as "Normal map"; data maps not sRGB. |
+| 12 | [M] Deliberate tiling / offset | `Ground` | `Materials/Floor.mat` | The ground is 28 m and one texture covers 2.15 m of real floor: **tiling 13** shows the tiles at real size. **Offset 0.5** puts the middle of a repeat under the orrery. |
+| 13 | [M] Scrolling UVs | `Fountain/Water` | `Shaders/Water.shader` | `uv + speed · _Time.y`, two layers moving in opposite directions. |
+| 14 | [M] Procedural `Texture2D` at runtime | `Crate` ×3, `Water` | `Scripts/ProceduralTexture.cs` | Checkerboard (crates) or Perlin (water noise) set pixel by pixel in `Start()`, mipmapped, trilinear, mirrored wrap. |
+| 15 | [M] Panoramic skybox (CC0) + filtering/mipmaps | Lighting → Skybox | `Materials/Sky.mat`, `Textures/Skybox/Skybox.hdr` | Mipmaps off, bilinear, max 2048 (see below). |
 | **Shading** |||||
-| 17 | [M] Custom HLSL shader 1: Lambert + Blinn-Phong + tangent-space normal map | `Orrery/Sun, Planet, Moon`, `Rod` | `Shaders/BlinnPhong.shader` | diffuse = albedo · lightColor · max(0, N·L); specular = specColor · max(0, N·H)^shininess, H = normalize(L + V); ambient = SH(N) from light probes. N = TBN · normalMap. Receives and casts shadows (ShadowCaster pass with bias). SRP Batcher compatible. |
-| 18 | [M] Custom HLSL shader 2: transparent water, scrolling UV, Fresnel | `Fountain/Water` | `Shaders/Water.shader` | Alpha blending, ZWrite Off, Queue Transparent; Fresnel F = (1 − N·V)^p raises the rim and opacity, and mixes in the fountain reflection probe. |
+| 16 | [M] HLSL shader 1: Lambert + Blinn-Phong + tangent-space normal map | `Sun`, `Planet`, `Moon` | `Shaders/BlinnPhong.shader` | diffuse = color · light · max(0, N·L); specular = max(0, N·H)^shininess with H = normalize(L + V); ambient = SH(N). N = T·n.x + B·n.y + N·n.z. Shadow/depth passes reused from URP Lit (`UsePass`). |
+| 17 | [M] HLSL shader 2: transparent water, scrolling UV, Fresnel | `Fountain/Water` | `Shaders/Water.shader` | Alpha blending, ZWrite Off; Fresnel F = (1 − N·V)^p adds the reflection probe colour and opacity at grazing angles. |
 | **Rendering** |||||
-| 19 | [M] Directional + point + spot light, all with real-time shadows, tuned bias | `Moon (Directional)`, `Lantern/Lantern (Point)`, `Door (Spot)` | `Editor/CourtyardBuilder.cs` → `MakeLight` | Per-light Bias / Normal Bias (pipeline defaults turned off). The comments explain shadow acne vs Peter Panning, see [Shadows](#shadows-acne-vs-peter-panning). |
-| 20 | [M] Mixed lighting + baked lightmaps on static walls | `Walls/*`, `Ground`, props | `Scenes/CourtyardLighting.lighting` | Lights are Mixed, mode **Baked Indirect**: bounced light is baked into lightmaps; direct light and shadows stay real-time. Walls are Contribute GI static. |
-| 21 | [M] Light Probe Group | `LightProbeGroup` | – | 50 probes (5×5 grid × 2 heights) give baked indirect light to dynamic objects (player, crates, orrery, drone). |
-| 22 | [M] Reflection Probe | `Fountain/ReflectionProbe (Fountain)` | – | Baked, box projection, 7×4×7 m. Used by the water shader and nearby metallic materials. |
-| 23 | [M] Global post-processing: ACES, bloom, vignette | `Global Volume (PostFX)` | `Scenes/CourtyardPostFX.asset` | Tonemapping ACES, bloom (threshold 1: only HDR emissives glow: sun, crystal, sparks), vignette 0.3. |
-| 24 | [M] Anti-aliasing | `Main Camera` | URP camera data | FXAA (cheapest post AA for WebGL). MSAA is off in the URP asset. |
-| 25 | [M] Physics.Raycast from the camera | `Main Camera` | `Scripts/ClickInteractor.cs` | LMB → ray through the screen centre → `Crate.Hit` (`AddForceAtPosition`, Impulse) or `Orbit.Boost` (planet speeds up). |
-| 26 | [M] Occlusion culling + correct static flags | Walls = Occluder + Occludee; props = Occludee | `CourtyardBuilder` flags, `Tools > Bake Lighting and Occlusion` | Moving objects (door, crates, orrery bodies, player) are not static. The camera has `useOcclusionCulling`. |
-| 27 | [M] ≥ 30 FPS in WebGL | whole scene | `Tools > Configure Project` | Small lightmaps (10 texels/m, non-directional), shadow distance 40 m, 2 cascades, 1024 additional-light shadow atlas, FXAA, static batching, textures ≤ 1024/2048. |
-| 28 | [B] F1 debug overlay | `GameUI` | `Scripts/DebugOverlay.cs` | FPS / ms (unscaled, smoothed) and toggles for shadows and post-processing. |
+| 18 | [M] Directional + point + spot, real-time shadows, tuned bias | `Moon`, `Lantern Light`, `Door Light` | `Editor/CourtyardBuilder.Helpers.cs` → `MakeLight` | Own bias / normal bias per light; acne vs Peter Panning explained below and in the code. |
+| 19 | [M] Mixed lighting + baked lightmaps on static walls | `Walls`, `Ground`, props | `Scenes/Lighting.lighting` | Mixed lights, **Baked Indirect**: bounce light baked, direct light and shadows real-time. |
+| 20 | [M] Light Probe Group | `Light Probes` | – | 18 probes (3×3 × 2 heights) light the moving objects. |
+| 21 | [M] Reflection Probe | `Reflection Probe` (fountain) | – | Baked cube map, used by the water's Fresnel rim. |
+| 22 | [M] Post-processing: ACES, bloom, vignette | `Post Processing` | `Scenes/PostFX.asset` | Global Volume. Bloom picks up the emissive sun and crystal. |
+| 23 | [M] Anti-aliasing | `Main Camera` | – | FXAA on the URP camera; MSAA off. |
+| 24 | [M] Physics.Raycast from the camera | `Main Camera` | `Scripts/ClickInteractor.cs` | Left click → ray through the screen centre → `Crate.Hit` (AddForceAtPosition) or `Orbit.SpeedUp`. |
+| 25 | [M] Occlusion culling + static flags | Walls (Occluder + Occludee), props (Occludee) | `Tools > Bake Lighting and Occlusion` | Moving objects (door, crates, orrery, player, drone) are not static. |
+| 26 | [M] ≥ 30 FPS in WebGL | – | `Tools > Configure Project` | Small scene, small lightmaps (10 texels/m), shadow distance 40 m, FXAA, static batching. |
 | **Animation & simulation** |||||
-| 29 | [M] Door animation with ease-in-out curves (.anim + Animator) + trigger zone | `DoorHinge`, `DoorTriggerZone` | `Animations/DoorOpen.anim`, `Animations/DoorController.controller`, `Scripts/DoorTrigger.cs` | `AnimationCurve.EaseInOut` 0 → −100° over 1.5 s on the hinge. States Closed → Open via the "Open" trigger. |
-| 30 | [M] Mixamo character, Idle → Walk → Run 1D blend tree on speed | `Player` | `Animations/PlayerAnimator.controller`, `Models/Character.fbx`, `Animations/Idle/Walk/Run.fbx` | Humanoid rig. The blend tree parameter `Speed` (m/s) has thresholds 0 / 2 / 5, matching walkSpeed/runSpeed. Clips loop with root motion baked into the pose (In Place). |
-| 31 | [M] Rigidbody + gravity, `OnCollisionEnter` sound, `OnTriggerEnter` door | `Crates/*`, `DoorTriggerZone` | `Scripts/Crate.cs`, `Scripts/DoorTrigger.cs` | Thud volume ∝ `relativeVelocity`. The trigger zone has a kinematic Rigidbody so trigger events are guaranteed. |
-| 32 | [M] Particle systems: fountain spray + sparks | `Fountain/Spray`, `Sparks` | builder → `MakeParticles` | Spray: looping cone, gravity. Sparks: `Emit(30)` at the hit point, HDR colour → bloom. |
+| 27 | [M] Door: ease-in-out .anim + Animator + trigger | `Door Hinge`, `Door Trigger` | `Animations/DoorOpen.anim`, `DoorController.controller`, `Scripts/DoorTrigger.cs` | `AnimationCurve.EaseInOut` 0 → −100° in 1.5 s. Closed → Open on the "Open" trigger. |
+| 28 | [M] Mixamo: Idle → Walk → Run 1D blend tree | `Player` | `Animations/PlayerAnimator.controller` | Humanoid rig, `Speed` thresholds 0 / 2 / 5 m/s = walkSpeed / runSpeed. |
+| 29 | [M] Rigidbody + gravity, `OnCollisionEnter`, `OnTriggerEnter` | `Crate` ×3, `Door Trigger` | `Scripts/Crate.cs`, `Scripts/DoorTrigger.cs` | Thud on impact > 1 m/s; the trigger opens the door. |
+| 30 | [M] Particles: fountain spray + sparks | `Fountain/Spray`, `Sparks` | builder → `Particles` | Looping cone with gravity; sparks `Emit(30)` where a crate is hit. |
 | **Interaction** |||||
-| 33 | [M] Input System actions asset | – | `Input/Controls.inputactions` | Map "Player": Move (WASD/arrows composite), Run, Look (mouse delta), Interact (LMB), CameraMode (C), Pause (Esc/P), Debug (F1/`). Active Input Handling = new only. |
-| 34 | [M] Main menu (Start / Controls / Quit) + pause menu (Resume / Restart / Main Menu) | `Scenes/MainMenu.unity` → `Menu`; `GameUI` | `Scripts/MainMenu.cs`, `Scripts/PauseMenu.cs` | IMGUI (`OnGUI`): no Canvas/EventSystem needed with the new Input System. Pause = `Time.timeScale = 0` + `AudioListener.pause`. |
-| 35 | [M] Audio: CC0 music + SFX | `GameUI/Music`, `Fountain`, crates, door | `Audio/*` | 2D looping music, 3D fountain loop (linear rolloff), crate thuds, door creak. |
+| 31 | [M] Input System actions asset | – | `Input/Controls.inputactions` | Move (WASD/arrows), Run (Shift), Look (mouse), Interact (LMB), CameraMode (C), Pause (Esc/P). |
+| 32 | [M] Main menu + pause menu | `Menu` (MainMenu scene), `UI` | `Scripts/MainMenu.cs`, `Scripts/PauseMenu.cs` | Start / Controls / Quit; Resume / Restart / Main Menu. `Time.timeScale = 0` pauses. |
+| 33 | [M] Audio: CC0 music + SFX | `Main Camera`, `Crate` | `Audio/Music.ogg`, `Audio/Thud.ogg` | Looping 2D music; 3D thud on crate impacts. |
 | **Tooling** |||||
-| 36 | Scene built entirely from code | – | `Editor/CourtyardBuilder.cs`, `Editor/ProjectConfigurator.cs`, `Editor/BuildTasks.cs` | `Tools > Configure Project`, `Tools > Build Courtyard Scene`, `Tools > Bake Lighting and Occlusion`. |
+| 34 | Scene built from code | – | `Editor/CourtyardBuilder*.cs` (4 files), `ProjectConfigurator.cs`, `BuildTasks.cs` | `Tools > Configure Project`, `Tools > Build Courtyard Scene`, `Tools > Bake Lighting and Occlusion`, `Tools > Build WebGL / Windows`. |
 
 ## Short explanations
 
@@ -115,24 +112,20 @@ Normals use the inverse-transpose of M. `OrreryLabel` runs the same chain on the
 Euler angles apply three rotations in a fixed order. When the middle axis reaches ±90°, the first and third axes line up
 and one degree of freedom is lost (*gimbal lock*). Interpolating Euler angles also takes curved, uneven paths. A unit
 quaternion q = (sin(θ/2)·axis, cos(θ/2)) represents any rotation without that problem. Rotations are combined by
-multiplication (`localRotation * AngleAxis(...)` in `Orbit.cs`) and blended by `Slerp`, which moves at constant
+multiplication (`localRotation *= AngleAxis(...)` in `Orbit.cs`) and blended by `Slerp`, which moves at constant
 angular speed along the shortest arc (the player turning). `LookRotation` builds a rotation directly from a forward
 and an up vector (the camera). The only Euler angles we keep are the camera's yaw and pitch, as two plain numbers with
 pitch clamped to −10…60°, so the gimbal-lock singularity at ±90° is never reached.
 
 ### Filtering & mipmaps
-- **Skybox (HDRI):** *mipmaps off*. The sky is always seen at roughly one texel per pixel, so smaller mip levels are
-  never needed. With mips on, the jump in UV derivatives at the u = 0/1 wrap seam makes the GPU pick a tiny mip there,
-  which shows a visible line in the sky. *Bilinear* filtering (no mips to blend, so trilinear has nothing to add).
-  *Wrap U = Repeat* (it continues around 360°), *Wrap V = Clamp* (stops the zenith bleeding into the nadir).
-  *Max size 2048* (2048×1024 is enough at browser resolutions and keeps the WebGL download small).
-- **Floor tiles:** *mipmaps on + trilinear + anisotropic 8×*. The floor is seen at grazing angles and at many
-  distances. Without mips the 16× tiled texture would shimmer and show moiré; anisotropic filtering keeps it sharp
-  where it's foreshortened.
-- **Crate checkerboard (runtime):** mip chain + trilinear + aniso 4, so the high-contrast checker doesn't alias
-  at a distance.
-- **Data textures** (normal, metallic, roughness, AO, noise) are imported *linear* (not sRGB) because they hold numbers,
-  not colours. Only albedo is sRGB.
+- **Skybox (HDRI):** *mipmaps off*: the sky is always seen at about one texel per pixel, so smaller versions are never
+  needed, and at the u = 0/1 wrap seam mipmaps make the GPU pick a tiny mip level, which shows a line in the sky.
+  *Bilinear* filtering (with no mips there's nothing for trilinear to blend). *Max size 2048*: enough for a browser
+  window and keeps the WebGL download small.
+- **Floor tiles:** *mipmaps on* (Unity's default) so the 13× repeated texture doesn't shimmer or show moiré in the distance.
+- **Runtime textures (crates, water):** mipmaps + *trilinear* (blends between mip levels) + *anisotropic 4×* (sharp at
+  grazing angles) + *mirrored wrap* (edges always line up, so the scrolling water noise has no seams).
+- **Data textures** (normal, metallic/smoothness, AO) are imported as *not sRGB* because they hold numbers, not colours.
 
 ### Shadows: acne vs Peter Panning
 A shadow map stores depth from the light at limited resolution, so a surface can wrongly shadow *itself*, which shows
@@ -161,7 +154,7 @@ Re-running the builder recreates the scenes, materials and controllers, so manua
 is kept if it already exists.
 
 ### Build
-- **WebGL:** `Tools > Build WebGL to docs` (keeps `docs/Slides.md` and `docs/screenshots/`). Commit and push; GitHub Pages serves `docs/`.
+- **WebGL:** `Tools > Build WebGL (docs folder)`. Commit and push; GitHub Pages serves `docs/`.
 - **Windows:** `Tools > Build Windows` → `Builds/Windows/` (git-ignored); zip it and attach it to the release.
 - Command line (what was used for v1.0):
   ```
@@ -182,12 +175,11 @@ is kept if it already exists.
 | Asset | File(s) in project | Author / Source | License |
 |---|---|---|---|
 | Character + Idle / Walking / Running animations | `Models/Character.fbx`, `Animations/Idle\|Walk\|Run.fbx` | Mixamo (Adobe), https://www.mixamo.com | Mixamo terms: free to use in projects, not redistributable on their own |
-| "Metal Plate" PBR texture (lantern) | `Textures/Lantern/*` | Rob Tuytel, Poly Haven, https://polyhaven.com/a/metal_plate | CC0 |
+| "Metal Plate" PBR texture (lantern + orrery normal map); metal + roughness packed into `Lantern_MetallicSmoothness.png` | `Textures/Lantern/*` | Rob Tuytel, Poly Haven, https://polyhaven.com/a/metal_plate | CC0 |
 | "Patio Tiles" texture (floor) | `Textures/Floor/*` | Dario Barresi, Poly Haven, https://polyhaven.com/a/patio_tiles | CC0 |
 | "Belfast Sunset (Pure Sky)" HDRI (skybox) | `Textures/Skybox/Skybox.hdr` | Greg Zaal, Dimitrios Savva, Jarod Guest, Poly Haven, https://polyhaven.com/a/belfast_sunset_puresky | CC0 |
 | "Ambient Relaxing Loop" (music) | `Audio/Music.ogg` | isaiah658, OpenGameArt, https://opengameart.org/content/ambient-relaxing-loop | CC0 |
-| "50 RPG sound effects": `doorClose_4` (crate thud), `doorOpen_1` (door) | `Audio/Thud.ogg`, `Audio/DoorCreak.ogg` | Kenney (www.kenney.nl), OpenGameArt, https://opengameart.org/content/50-rpg-sound-effects | CC0 |
-| "30 CC0 SFX loops": `water_flowing` (fountain) | `Audio/Fountain.ogg` | rubberduck, OpenGameArt, https://opengameart.org/content/30-cc0-sfx-loops | CC0 |
+| "50 RPG sound effects": `doorClose_4` (crate thud) | `Audio/Thud.ogg` | Kenney (www.kenney.nl), OpenGameArt, https://opengameart.org/content/50-rpg-sound-effects | CC0 |
 | Lantern 3D model | `Models/Lantern.fbx`, `Lantern.blend` | Suevda Luslanski (Blender) | Own work |
 | Engine | – | Unity 6, Universal Render Pipeline, Input System | Unity Companion License |
 

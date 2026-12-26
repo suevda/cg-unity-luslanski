@@ -26,12 +26,12 @@
 
 ## 5. Texture mapping
 - PBR lantern: albedo, normal, metallic/smoothness (packed R/A), AO
-- Floor tiling 16 / offset 0.5: why those numbers
-- Runtime `Texture2D` checkerboard on the crates; generated normal map
+- Floor tiling 13 / offset 0.5: why those numbers
+- Runtime `Texture2D`: checkerboard on the crates, Perlin noise for the water
 - Skybox + filtering/mipmap choices (seam, aliasing, anisotropic)
 
 ## 6. Shading: custom HLSL
-- `BlinnPhong.shader`: Lambert N·L + Blinn-Phong (N·H)^n, TBN normal mapping, SH ambient, shadow caster
+- `BlinnPhong.shader`: Lambert N·L + Blinn-Phong (N·H)^n, TBN normal mapping, SH ambient, shadow passes via UsePass
 - `Water.shader`: transparent, two scrolling UV layers, Fresnel (1 − N·V)^p, probe reflection
 - Side-by-side: N, L, V, H diagram
 
@@ -42,8 +42,8 @@
 
 ## 8. Rendering: post & performance
 - Global Volume: ACES tonemapping, bloom, vignette; FXAA
-- Raycast interaction (LMB → crate force / planet boost)
-- Occlusion culling + static flags; WebGL ≥ 30 FPS; F1 debug overlay (FPS, toggles)
+- Raycast interaction (LMB → crate force / planet speeds up)
+- Occlusion culling + static flags; WebGL ≥ 30 FPS
 
 ## 9. Animation, physics, particles
 - Door: `DoorOpen.anim` ease-in-out curves, Animator trigger, `OnTriggerEnter`
