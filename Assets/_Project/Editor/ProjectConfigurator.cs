@@ -1,5 +1,6 @@
 // ProjectConfigurator.cs  ->  menu: Tools > Configure Project
 // Applies the required project settings in one click, so they're reproducible and documented in code.
+using Unity.CodeEditor;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -10,6 +11,9 @@ public static class ProjectConfigurator
     [MenuItem("Tools/Configure Project")]
     public static void Configure()
     {
+        PlayerSettings.productName = "Orrery Courtyard";
+        PlayerSettings.companyName = "Suevda Luslanski";
+
         // --- Color & asset serialization ---
         PlayerSettings.colorSpace = ColorSpace.Linear;              // correct lighting math (no gamma in the shading)
         VersionControlSettings.mode = "Visible Meta Files";          // .meta files in git (they store GUIDs)
@@ -37,6 +41,7 @@ public static class ProjectConfigurator
         }
 
         ConfigureUrpAssets();
+        ConnectVisualStudioCode();
         AssetDatabase.SaveAssets();
 
         Debug.Log("[Configure Project] Linear, Visible Meta, Force Text, WebGL Gzip + fallback, Input System (new), URP shadows/HDR set.");
@@ -73,6 +78,23 @@ public static class ProjectConfigurator
             EditorUtility.SetDirty(urp);
             Debug.Log($"[Configure Project] URP asset configured: {urp.name}");
         }
+    }
+
+    // Preferences > External Tools > External Script Editor = Visual Studio Code, then
+    // "Regenerate project files" (.sln/.csproj) so VS Code's C# Dev Kit gets IntelliSense for Unity.
+    // Double-clicking a script or an error in the Console then opens it in VS Code.
+    // (This is a per-computer editor preference, not a project setting.)
+    static void ConnectVisualStudioCode()
+    {
+        const string vsCode = "/Applications/Visual Studio Code.app";   // macOS install location
+        if (!System.IO.Directory.Exists(vsCode))
+        {
+            Debug.LogWarning("[Configure Project] VS Code not found at " + vsCode + "; set it in Preferences > External Tools.");
+            return;
+        }
+        CodeEditor.SetExternalScriptEditor(vsCode);
+        CodeEditor.CurrentEditor.SyncAll();   // writes CG_Project.sln + Assembly-CSharp*.csproj
+        Debug.Log("[Configure Project] External script editor: " + CodeEditor.CurrentEditorInstallation);
     }
 
     static void SetBool(SerializedObject so, string name, bool value)

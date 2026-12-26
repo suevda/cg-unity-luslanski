@@ -1,0 +1,7 @@
+{
+    // VS Code suggests these when the folder is opened.
+    // "Unity" (vstuc) brings in C# Dev Kit + C#: IntelliSense, Unity messages, and the debugger.
+    "recommendations": [
+        "visualstudiotoolsforunity.vstuc"
+    ]
+}

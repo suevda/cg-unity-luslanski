@@ -283,7 +283,7 @@ public static class CourtyardBuilder
         GameObjectUtility.SetStaticEditorFlags(basin, SmallStatic);
         var column = Prim(PrimitiveType.Cylinder, "Column", fountain.transform, new Vector3(0f, 0.9f, 0f), new Vector3(0.3f, 0.9f, 0.3f), stone);
         GameObjectUtility.SetStaticEditorFlags(column, SmallStatic);
-        var water = Prim(PrimitiveType.Cylinder, "Water", fountain.transform, new Vector3(0f, 0.66f, 0f), new Vector3(2.75f, 0.01f, 2.75f), waterM);
+        var water = Prim(PrimitiveType.Cylinder, "Water", fountain.transform, new Vector3(0f, 0.72f, 0f), new Vector3(2.75f, 0.01f, 2.75f), waterM);
         Object.DestroyImmediate(water.GetComponent<Collider>());
         water.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;  // transparent water casts no shadow
 

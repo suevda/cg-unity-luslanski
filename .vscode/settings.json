@@ -1,0 +1,25 @@
+{
+    // Hide Unity's generated/binary folders so the Explorer only shows what we edit.
+    "files.exclude": {
+        "**/.DS_Store": true,
+        "**/*.meta": true,
+        "Library/": true,
+        "Temp/": true,
+        "Logs/": true,
+        "UserSettings/": true,
+        "obj/": true
+    },
+    "search.exclude": {
+        "Library/": true,
+        "Temp/": true,
+        "docs/Build/": true
+    },
+    // Unity generates the .sln when "Regenerate project files" runs (Tools > Configure Project does it).
+    "dotnet.defaultSolution": "CG_Project.sln",
+    // Treat .shader / .hlsl as HLSL text for highlighting
+    "files.associations": {
+        "*.shader": "hlsl",
+        "*.hlsl": "hlsl",
+        "*.inputactions": "json"
+    }
+}
