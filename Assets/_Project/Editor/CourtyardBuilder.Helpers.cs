@@ -106,7 +106,12 @@ public static partial class CourtyardBuilder
             if (!(AssetImporter.GetAtPath(Root + "/" + file) is ModelImporter model)) continue;
             model.animationType = ModelImporterAnimationType.Human;
             var clips = model.defaultClipAnimations;
-            foreach (var clip in clips) clip.loopTime = true;
+            foreach (var clip in clips)
+            {
+                clip.loopTime = true;
+                // Mixamo names every clip "mixamo.com"; use the file name (Idle / Walk / Run) instead
+                if (file.StartsWith("Animations/")) clip.name = System.IO.Path.GetFileNameWithoutExtension(file);
+            }
             model.clipAnimations = clips;
             model.SaveAndReimport();
         }

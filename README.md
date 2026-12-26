@@ -179,7 +179,7 @@ is kept if it already exists.
 
 | Asset | File(s) in project | Author / Source | License |
 |---|---|---|---|
-| Character + Idle / Walking / Running animations | `Models/Character.fbx`, `Animations/Idle\|Walk\|Run.fbx` | Mixamo (Adobe), https://www.mixamo.com | Mixamo terms: free to use in projects, not redistributable on their own |
+| Character "X Bot" + Idle / Walking / Running animations | `Models/Character.fbx`, `Animations/Idle\|Walk\|Run.fbx` | Mixamo (Adobe), https://www.mixamo.com | Mixamo terms: free to use in projects, not redistributable on their own |
 | "Metal Plate" PBR texture (lantern + orrery normal map); metal + roughness packed into `Lantern_MetallicSmoothness.png` | `Textures/Lantern/*` | Rob Tuytel, Poly Haven, https://polyhaven.com/a/metal_plate | CC0 |
 | "Patio Tiles" texture (floor) | `Textures/Floor/*` | Dario Barresi, Poly Haven, https://polyhaven.com/a/patio_tiles | CC0 |
 | "Belfast Sunset (Pure Sky)" HDRI (skybox) | `Textures/Skybox/Skybox.hdr` | Greg Zaal, Dimitrios Savva, Jarod Guest, Poly Haven, https://polyhaven.com/a/belfast_sunset_puresky | CC0 |
