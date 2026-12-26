@@ -27,6 +27,7 @@ public static class ProjectConfigurator
             var so = new SerializedObject(urp);
             so.FindProperty("m_AdditionalLightsRenderingMode").intValue = 1;        // per pixel
             so.FindProperty("m_AdditionalLightShadowsSupported").boolValue = true;
+            so.FindProperty("m_AdditionalLightsShadowmapResolution").intValue = 2048;   // room for 7 shadow maps (point = 6 + spot = 1)
             so.ApplyModifiedProperties();
         }
 

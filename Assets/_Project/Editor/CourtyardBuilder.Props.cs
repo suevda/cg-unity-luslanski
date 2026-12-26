@@ -177,6 +177,25 @@ public static partial class CourtyardBuilder
         spot.spotAngle = 70f;
     }
 
+    // 8 gold coins standing on the ground (one is hidden behind the door)
+    static void BuildCoins()
+    {
+        var gold = Lit("Gold", new Color(1f, 0.78f, 0.25f), 0.8f);
+        gold.SetFloat("_Metallic", 1f);
+        Vector3[] spots = { new Vector3(-6.5f, 0f, -6.5f), new Vector3(6.5f, 0f, -6.5f), new Vector3(-6.5f, 0f, 6.5f), new Vector3(6.5f, 0f, 6.5f),
+                            new Vector3(0f, 0f, -2.5f), new Vector3(5f, 0f, 1f), new Vector3(-5.5f, 0f, -1f), new Vector3(0f, 0f, 9.5f) };
+        var coins = new GameObject("Coins").transform;
+        foreach (var spot in spots)
+        {
+            // A flat cylinder turned on its edge: 0.4 m wide, its bottom touching the ground
+            var coin = Prim(PrimitiveType.Cylinder, "Coin", coins, spot + Vector3.up * 0.2f, new Vector3(0.4f, 0.03f, 0.4f), gold);
+            coin.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
+            coin.GetComponent<Collider>().isTrigger = true;           // walk through it -> OnTriggerEnter
+            coin.AddComponent<Rigidbody>().isKinematic = true;        // makes sure trigger events fire
+            coin.AddComponent<Coin>();
+        }
+    }
+
     // States: Closed --("Open" trigger)--> Open. DoorOpen.anim turns the hinge 0 -> -100 degrees
     // in 1.5 s with an ease-in-out curve. The clip is only created once, so hand edits are kept.
     static AnimatorController CreateDoorController()

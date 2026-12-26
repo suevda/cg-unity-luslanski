@@ -1,7 +1,7 @@
 // CourtyardBuilder.cs  ->  Tools > Build Courtyard Scene, Tools > Bake Lighting and Occlusion
 // Builds both scenes from code. The class is split over 4 files ("partial class"):
 //   CourtyardBuilder.cs          menus, scenes, ground, walls, sky, moon light, probes, post-processing
-//   CourtyardBuilder.Props.cs    orrery, fountain, lantern, crates, crystal, drone, door
+//   CourtyardBuilder.Props.cs    orrery, fountain, lantern, crates, crystal, rover, door, coins
 //   CourtyardBuilder.Player.cs   player, camera, UI, Animator controller for the character
 //   CourtyardBuilder.Helpers.cs  small helper functions used by the other three
 using UnityEditor;
@@ -53,6 +53,7 @@ public static partial class CourtyardBuilder
         BuildCrystal();
         BuildDrone();
         BuildDoor();
+        BuildCoins();
         BuildPlayerAndCamera();
         Lightmapping.lightingSettings = CreateLightingSettings();
         EditorSceneManager.SaveScene(scene, Root + "/Scenes/Courtyard.unity");

@@ -18,7 +18,8 @@ A small walled courtyard at dusk. You control a rigged third-person character (M
 In the middle stands a mechanical solar-system model (an orrery: Sun → Planet → Moon). Around the
 courtyard are a fountain with animated water and spray, a door that swings open when you walk up to it,
 a stack of crates you can click to knock over (with thuds and sparks), a pulsing crystal on a pillar, a
-lantern (made in Blender) and a small rover that drives a Bézier loop around the floor. Play time is about 3–5 minutes.
+lantern (made in Blender) and a small rover that drives a Bézier loop around the floor. Play time is about 3–5 minutes. Eight gold coins are
+hidden around the courtyard (one behind the door); a counter in the corner shows how many you've collected.
 There's no win condition: the goal is to explore and interact.
 
 Built with **Unity 6 LTS (6000.0.85f2), URP 17.0, WebGL**, Linear color space and the new Input System only.
@@ -41,6 +42,7 @@ Edit-mode renders (particles, runtime textures and the Mixamo animation aren't s
 | W A S D / Arrow keys | Move (relative to the camera) |
 | Left Shift (hold) | Run |
 | Space | Jump |
+| Walk into a coin | Collect it (counter top-left) |
 | Mouse | Look around (orbit camera) |
 | Left mouse button | Interact: knock a crate over / speed up a planet (aim with the `+` crosshair) |
 | C | Switch perspective ↔ orthographic top-down camera |
@@ -95,6 +97,7 @@ unless noted otherwise. GameObject names are the ones the builder creates.
 | 31 | [M] Input System actions asset | – | `Input/Controls.inputactions` | Move (WASD/arrows), Run (Shift), Jump (Space), Look (mouse), Interact (LMB), CameraMode (C), Pause (Esc/P). |
 | 32 | [M] Main menu + pause menu | `Menu` (MainMenu scene), `UI` | `Scripts/MainMenu.cs`, `Scripts/PauseMenu.cs` | Start / Controls / Quit; Resume / Restart / Main Menu. `Time.timeScale = 0` pauses. |
 | 33 | [M] Audio: CC0 music + SFX | `Main Camera`, `Crate` | `Audio/Music.ogg`, `Audio/Thud.ogg` | Looping 2D music; 3D thud on crate impacts. |
+| 33b | Extra: collectible coins | `Coins`, `UI` | `Scripts/Coin.cs`, `Scripts/CoinCounter.cs` | Spinning trigger colliders; `OnTriggerEnter` with the player adds to a static counter, shown with `OnGUI`. |
 | **Tooling** |||||
 | 34 | Scene built from code | – | `Editor/CourtyardBuilder*.cs` (4 files), `ProjectConfigurator.cs`, `BuildTasks.cs` | `Tools > Configure Project`, `Tools > Build Courtyard Scene`, `Tools > Bake Lighting and Occlusion`, `Tools > Build WebGL / Windows`. |
 

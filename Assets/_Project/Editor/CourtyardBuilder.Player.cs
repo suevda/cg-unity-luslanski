@@ -58,12 +58,13 @@ public static partial class CourtyardBuilder
         music.loop = true;
         music.volume = 0.4f;
 
-        // Pause menu + the Moon's local/world position label
+        // Pause menu, the Moon's local/world position label, and the coin counter
         var ui = new GameObject("UI");
         ui.AddComponent<PauseMenu>().actions = actions;
         var label = ui.AddComponent<OrreryLabel>();
         label.moon = moon;
         label.cam = cam;
+        ui.AddComponent<CoinCounter>();
     }
 
     // 1D blend tree on "Speed" (m/s): 0 = Idle, 2 = Walk, 5 = Run
