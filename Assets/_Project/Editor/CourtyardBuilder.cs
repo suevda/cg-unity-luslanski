@@ -186,13 +186,14 @@ public static class CourtyardBuilder
         var crystal = LitMaterial("Crystal", new Color(0.3f, 0.9f, 1f), 0.9f, emission: new Color(0.3f, 1.6f, 2.2f));
         var droneEye = LitMaterial("DroneEye", Color.red, 0.5f, emission: new Color(3f, 0.2f, 0.1f));
 
-        // Floor tiles: DELIBERATE tiling/offset. The ground is 34 m wide with UVs 0..1, and the texture
-        // holds 2x2 tiles. Tiling 17 -> each repeat covers 2 m -> 1 m tiles. Offset 0.5 shifts by one tile,
-        // so a tile corner (grout cross) sits exactly under the orrery at the origin.
+        // Floor tiles: DELIBERATE tiling/offset. The ground is 34 m wide with UVs 0..1. The Poly Haven
+        // "Patio Tiles" texture covers 2.15 m of real floor (5x5 tiles of about 43 cm). Tiling 16 -> one repeat
+        // every 34/16 = 2.125 m, so the tiles appear at their true real-world size. Offset 0.5 moves the
+        // centre of a repeat (not its edge) under the orrery, the focal point of the scene.
         var floor = LitMaterial("FloorTiles", Color.white, 0.25f);
         var floorTex = LoadTex(TexDir + "/Floor", "Floor_Color") ?? floorChecker;
         floor.SetTexture("_BaseMap", floorTex);
-        floor.SetTextureScale("_BaseMap", new Vector2(17f, 17f));
+        floor.SetTextureScale("_BaseMap", new Vector2(16f, 16f));
         floor.SetTextureOffset("_BaseMap", new Vector2(0.5f, 0.5f));
         var floorNormal = LoadTex(TexDir + "/Floor", "Floor_Normal");
         if (floorNormal != null) { floor.SetTexture("_BumpMap", floorNormal); floor.EnableKeyword("_NORMALMAP"); }

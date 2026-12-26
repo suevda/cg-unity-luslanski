@@ -26,7 +26,7 @@
 
 ## 5. Texture mapping
 - PBR lantern: albedo, normal, metallic/smoothness (packed R/A), AO
-- Floor tiling 17 / offset 0.5: why those numbers
+- Floor tiling 16 / offset 0.5: why those numbers
 - Runtime `Texture2D` checkerboard on the crates; generated normal map
 - Skybox + filtering/mipmap choices (seam, aliasing, anisotropic)
 

@@ -68,7 +68,7 @@ unless noted otherwise. GameObject names are the ones the builder creates.
 | 10 | [M] Own cubic Bézier (De Casteljau) + Gizmos, object follows it | `DronePath (Bezier)`, `Drone` | `Scripts/BezierPath.cs` | 4 control points; De Casteljau = 3 rounds of Lerp. The second segment uses mirrored handles (2P3−P2, 2P0−P1) → a smooth (C1) closed loop. `OnDrawGizmos` draws the curve and its handles. The drone faces the tangent. |
 | **Texture mapping** |||||
 | 11 | [M] PBR material: albedo + normal + metallic/smoothness + AO | `Lantern` | `Materials/LanternPBR.mat` (URP/Lit), textures in `Textures/Lantern/` | The builder packs Metallic (R) + 1 − Roughness (A) into `Textures/Generated/Lantern_MetallicSmoothness.png`, as URP expects. The normal map is imported as a Normal Map; data maps are imported as linear (not sRGB). |
-| 12 | [M] Deliberate tiling / offset | `Ground` | `Materials/FloorTiles.mat` | Ground UVs run 0..1 over 34 m, and the texture holds 2×2 tiles. **Tiling 17** → 1 m tiles; **offset 0.5** shifts by one tile so a tile corner sits exactly under the orrery at the origin. |
+| 12 | [M] Deliberate tiling / offset | `Ground` | `Materials/FloorTiles.mat` | Ground UVs run 0..1 over 34 m; the Patio Tiles texture covers 2.15 m of real floor (5×5 tiles). **Tiling 16** → one repeat per 2.125 m, so the tiles appear at their real-world size (about 43 cm). **Offset 0.5** puts the centre of a repeat, not its edge, under the orrery (the focal point). |
 | 13 | [M] Animated (scrolling) UVs | `Fountain/Water` | `Shaders/Water.shader` | `uv + speed · _Time.y`, two noise layers scrolling in different directions and scales. |
 | 14 | [M] Procedural `Texture2D` at runtime | `Crates/Crate_*` | `Scripts/ProceduralTexture.cs` | Checkerboard generated pixel by pixel in `Start()`, mipmapped and trilinear-filtered, assigned to `_BaseMap`. |
 | 15 | [M] Panoramic skybox (CC0) + filtering/mipmap settings | Lighting → Skybox | `Materials/SkyboxDusk.mat` (Skybox/Panoramic), `Textures/Skybox/Skybox.hdr` | Import settings set in code (`CourtyardBuilder.PrepareImports`). Reasoning in [Filtering & mipmaps](#filtering--mipmaps). |
@@ -126,7 +126,7 @@ pitch clamped to −10…60°, so the gimbal-lock singularity at ±90° is never
   *Wrap U = Repeat* (it continues around 360°), *Wrap V = Clamp* (stops the zenith bleeding into the nadir).
   *Max size 2048* (2048×1024 is enough at browser resolutions and keeps the WebGL download small).
 - **Floor tiles:** *mipmaps on + trilinear + anisotropic 8×*. The floor is seen at grazing angles and at many
-  distances. Without mips the 17× tiled texture would shimmer and show moiré; anisotropic filtering keeps it sharp
+  distances. Without mips the 16× tiled texture would shimmer and show moiré; anisotropic filtering keeps it sharp
   where it's foreshortened.
 - **Crate checkerboard (runtime):** mip chain + trilinear + aniso 4, so the high-contrast checker doesn't alias
   at a distance.
@@ -172,20 +172,17 @@ is kept if it already exists.
 
 ## Credits & licenses
 
-Fill in the exact asset names and URLs you used.
-
-| Asset | Author / Source | License |
-|---|---|---|
-| Character + Idle/Walking/Running animations | Mixamo (Adobe), `https://www.mixamo.com` | Mixamo license: free for personal and commercial projects (not redistributable on its own) |
-| Lantern PBR textures `<name>` | Poly Haven `https://polyhaven.com/textures` or ambientCG `https://ambientcg.com` | CC0 |
-| Floor tile textures `<name>` | ambientCG / Poly Haven | CC0 |
-| Dusk HDRI skybox `<name>` | Poly Haven `https://polyhaven.com/hdris` | CC0 |
-| Background music `<title>` by `<artist>` | OpenGameArt `https://opengameart.org` (CC0 filter) | CC0 |
-| Thud SFX | Kenney "Impact Sounds" `https://kenney.nl/assets/impact-sounds` | CC0 |
-| Door creak SFX | Kenney "RPG Audio" `https://kenney.nl/assets/rpg-audio` | CC0 |
-| Fountain loop `<name>` | Freesound `https://freesound.org` (license filter: Creative Commons 0) | CC0 |
-| Lantern 3D model | Suevda Luslanski (Blender) | Own work |
-| Engine | Unity 6, Universal Render Pipeline, Input System | Unity Companion License |
+| Asset | File(s) in project | Author / Source | License |
+|---|---|---|---|
+| Character + Idle / Walking / Running animations | `Models/Character.fbx`, `Animations/Idle\|Walk\|Run.fbx` | Mixamo (Adobe), https://www.mixamo.com | Mixamo terms: free to use in projects, not redistributable on their own |
+| "Metal Plate" PBR texture (lantern) | `Textures/Lantern/*` | Rob Tuytel, Poly Haven, https://polyhaven.com/a/metal_plate | CC0 |
+| "Patio Tiles" texture (floor) | `Textures/Floor/*` | Dario Barresi, Poly Haven, https://polyhaven.com/a/patio_tiles | CC0 |
+| "Belfast Sunset (Pure Sky)" HDRI (skybox) | `Textures/Skybox/Skybox.hdr` | Greg Zaal, Dimitrios Savva, Jarod Guest, Poly Haven, https://polyhaven.com/a/belfast_sunset_puresky | CC0 |
+| "Ambient Relaxing Loop" (music) | `Audio/Music.ogg` | isaiah658, OpenGameArt, https://opengameart.org/content/ambient-relaxing-loop | CC0 |
+| "50 RPG sound effects": `doorClose_4` (crate thud), `doorOpen_1` (door) | `Audio/Thud.ogg`, `Audio/DoorCreak.ogg` | Kenney (www.kenney.nl), OpenGameArt, https://opengameart.org/content/50-rpg-sound-effects | CC0 |
+| "30 CC0 SFX loops": `water_flowing` (fountain) | `Audio/Fountain.ogg` | rubberduck, OpenGameArt, https://opengameart.org/content/30-cc0-sfx-loops | CC0 |
+| Lantern 3D model | `Models/Lantern.fbx`, `Lantern.blend` | Suevda Luslanski (Blender) | Own work |
+| Engine | – | Unity 6, Universal Render Pipeline, Input System | Unity Companion License |
 
 ## AI disclosure
 
