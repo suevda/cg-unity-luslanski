@@ -144,7 +144,7 @@ public static partial class CourtyardBuilder
         var carrier = new GameObject("Rolling Coin").transform;
         carrier.position = points[0];
         path.drone = carrier;
-        var coin = Prim(PrimitiveType.Cylinder, "Coin", carrier, points[0], new Vector3(0.4f, 0.03f, 0.4f), gold);
+        var coin = Prim(PrimitiveType.Cylinder, "Coin", carrier, Vector3.zero, new Vector3(0.4f, 0.03f, 0.4f), gold);   // local (0,0,0) = right on the path
         coin.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
         coin.GetComponent<Collider>().isTrigger = true;
         coin.AddComponent<Rigidbody>().isKinematic = true;

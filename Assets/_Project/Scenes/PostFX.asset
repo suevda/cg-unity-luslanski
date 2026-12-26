@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!114 &-6394875524612794594
+--- !u!114 &-6734522000448736656
 MonoBehaviour:
   m_ObjectHideFlags: 3
   m_CorrespondingSourceObject: {fileID: 0}
@@ -28,7 +28,7 @@ MonoBehaviour:
   rounded:
     m_OverrideState: 1
     m_Value: 0
---- !u!114 &-5333375951278387200
+--- !u!114 &-300573346803654183
 MonoBehaviour:
   m_ObjectHideFlags: 3
   m_CorrespondingSourceObject: {fileID: 0}
@@ -88,10 +88,10 @@ MonoBehaviour:
   m_Name: PostFX
   m_EditorClassIdentifier: 
   components:
-  - {fileID: 7531696017090638167}
-  - {fileID: -5333375951278387200}
-  - {fileID: -6394875524612794594}
---- !u!114 &7531696017090638167
+  - {fileID: 5380861338178276355}
+  - {fileID: -300573346803654183}
+  - {fileID: -6734522000448736656}
+--- !u!114 &5380861338178276355
 MonoBehaviour:
   m_ObjectHideFlags: 3
   m_CorrespondingSourceObject: {fileID: 0}
