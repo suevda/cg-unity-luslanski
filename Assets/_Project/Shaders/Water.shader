@@ -2,6 +2,7 @@
 // - Transparent: alpha blending, no depth writes, drawn after opaque objects
 // - Animated UVs: two layers of a noise texture scroll in different directions (UV + speed * time)
 // - Fresnel rim: more reflective/opaque at grazing angles: F = (1 - N.V)^power
+// - Reflects the fountain Reflection Probe, weighted by F
 Shader "Orrery/Water"
 {
     Properties
@@ -84,8 +85,13 @@ Shader "Orrery/Water"
                 Light mainLight = GetMainLight();
                 color *= SampleSH(N) + mainLight.color * saturate(dot(N, mainLight.direction));
 
-                // Add the rim on top and make grazing angles more opaque
-                color += _RimColor.rgb * fresnel;
+                // Reflection: sample the Reflection Probe around the fountain (unity_SpecCube0)
+                // along the mirrored view vector R = reflect(-V, N), weighted by the Fresnel term.
+                half3 R = reflect(-V, N);
+                half3 reflection = GlossyEnvironmentReflection(R, 0.05h, 1.0h);   // (dir, roughness, occlusion)
+
+                // Add the rim + reflection on top and make grazing angles more opaque
+                color += (_RimColor.rgb + reflection) * fresnel;
                 half alpha = saturate(_Alpha + fresnel);
                 return half4(color, alpha);
             }
