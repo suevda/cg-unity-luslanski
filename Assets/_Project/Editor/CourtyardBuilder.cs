@@ -580,8 +580,13 @@ public static class CourtyardBuilder
     }
 
     // Door: 0 -> -100 degrees around Y in 1.5 s with an ease-in-out curve (slow start, fast middle, slow end)
+    // Created only ONCE: if DoorOpen.anim already exists we keep it, so curves you tweak by hand
+    // in the Animation window survive re-running the builder. Delete the file to regenerate it.
     static AnimationClip CreateDoorClip()
     {
+        var existing = AssetDatabase.LoadAssetAtPath<AnimationClip>(AnimDir + "/DoorOpen.anim");
+        if (existing != null) return existing;
+
         var clip = new AnimationClip { name = "DoorOpen" };
         var y = AnimationCurve.EaseInOut(0f, 0f, 1.5f, -100f);   // negative = swings outward (+Z)
         var zero = AnimationCurve.Constant(0f, 1.5f, 0f);
