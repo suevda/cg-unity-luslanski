@@ -82,7 +82,11 @@ public static partial class CourtyardBuilder
         if (model != null)
         {
             var instance = (GameObject)PrefabUtility.InstantiatePrefab(model, lantern);
-            foreach (var r in instance.GetComponentsInChildren<MeshRenderer>()) r.sharedMaterial = pbr;
+            foreach (var r in instance.GetComponentsInChildren<MeshRenderer>())
+            {
+                r.sharedMaterial = pbr;
+                r.gameObject.AddComponent<MeshCollider>();   // so the player can't walk through it
+            }
         }
         else   // placeholder until Lantern.fbx is made in Blender
         {
