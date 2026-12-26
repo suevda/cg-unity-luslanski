@@ -18,7 +18,7 @@ public class MainMenu : MonoBehaviour
         GUILayout.Label("ORRERY COURTYARD");
         if (showControls)
         {
-            GUILayout.Label("WASD - move     Shift - run     Space - jump\nMouse - look     Left click - interact\n" +
+            GUILayout.Label("WASD - move     Shift - run     Space - jump\nMouse - look     Left click - interact     L - Moon label\n" +
                             "C - top-down camera     Esc / P - pause");
             if (GUILayout.Button("Back", GUILayout.Height(40f))) showControls = false;
         }

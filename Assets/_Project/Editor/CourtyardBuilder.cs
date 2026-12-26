@@ -1,7 +1,7 @@
 // CourtyardBuilder.cs  ->  Tools > Build Courtyard Scene, Tools > Bake Lighting and Occlusion
 // Builds both scenes from code. The class is split over 4 files ("partial class"):
 //   CourtyardBuilder.cs          menus, scenes, ground, walls, sky, moon light, probes, post-processing
-//   CourtyardBuilder.Props.cs    orrery, fountain, lantern, crates, crystal, rover, door, coins
+//   CourtyardBuilder.Props.cs    orrery, fountain, lantern, crates, door, coins (standing + rolling)
 //   CourtyardBuilder.Player.cs   player, camera, UI, Animator controller for the character
 //   CourtyardBuilder.Helpers.cs  small helper functions used by the other three
 using UnityEditor;
@@ -50,8 +50,6 @@ public static partial class CourtyardBuilder
         BuildFountain();
         BuildLantern();
         BuildCrates();
-        BuildCrystal();
-        BuildDrone();
         BuildDoor();
         BuildCoins();
         BuildPlayerAndCamera();
@@ -104,7 +102,7 @@ public static partial class CourtyardBuilder
         RenderSettings.sun = MakeLight("Moon", LightType.Directional, new Color(0.62f, 0.7f, 1f), 0.9f,
                                        Vector3.zero, Quaternion.Euler(35f, -140f, 0f), 0.5f, 0.6f);
 
-        // Light probes: baked light for moving objects (player, crates, orrery, drone)
+        // Light probes: baked light for moving objects (player, crates, orrery, coins)
         var probes = new GameObject("Light Probes").AddComponent<LightProbeGroup>();
         var positions = new System.Collections.Generic.List<Vector3>();
         for (int x = -6; x <= 6; x += 6)

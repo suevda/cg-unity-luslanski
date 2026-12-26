@@ -124,24 +124,12 @@ public static partial class CourtyardBuilder
         }
     }
 
-    // Glowing crystal standing on a pillar; it sinks/rises, spins and pulses (Spinner.cs)
-    static void BuildCrystal()
+    // A coin that rolls around a Bezier loop on the floor (BezierPath.cs moves it)
+    static void BuildRollingCoin(Material gold)
     {
-        var pillar = Prim(PrimitiveType.Cylinder, "Pillar", null, new Vector3(-3f, 0.6f, -2.5f), new Vector3(0.5f, 0.6f, 0.5f), stone);
-        GameObjectUtility.SetStaticEditorFlags(pillar, StaticFlags);
-        var glow = Lit("Crystal", new Color(0.3f, 0.9f, 1f), 0.9f);
-        glow.EnableKeyword("_EMISSION");
-        glow.SetColor("_EmissionColor", new Color(0.3f, 1.6f, 2.2f));   // brighter than 1 -> bloom
-        // Pillar top is at 1.2 m; the crystal (0.55 m tall) starts slightly sunk into it
-        var crystal = Prim(PrimitiveType.Cube, "Crystal", null, new Vector3(-3f, 1.42f, -2.5f), new Vector3(0.3f, 0.55f, 0.3f), glow);
-        crystal.AddComponent<Spinner>();
-    }
-
-    // Small rover that drives around a Bezier loop on the floor (BezierPath.cs)
-    static void BuildDrone()
-    {
-        var path = new GameObject("Rover Path").AddComponent<BezierPath>();
-        Vector3[] points = { new Vector3(-6.5f, 0.15f, 0f), new Vector3(-6.5f, 0.15f, 7f), new Vector3(6.5f, 0.15f, 7f), new Vector3(6.5f, 0.15f, 0f) };
+        var path = new GameObject("Coin Path").AddComponent<BezierPath>();
+        // y = 0.2 = the coin's radius, so its edge touches the floor
+        Vector3[] points = { new Vector3(-6.5f, 0.2f, 0f), new Vector3(-6.5f, 0.2f, 7f), new Vector3(6.5f, 0.2f, 7f), new Vector3(6.5f, 0.2f, 0f) };
         var controls = new Transform[4];
         for (int i = 0; i < 4; i++)
         {
@@ -150,9 +138,17 @@ public static partial class CourtyardBuilder
             controls[i].position = points[i];
         }
         path.p0 = controls[0]; path.p1 = controls[1]; path.p2 = controls[2]; path.p3 = controls[3];
-        var rover = Prim(PrimitiveType.Cube, "Rover", null, points[0], new Vector3(0.4f, 0.2f, 0.6f), Lit("Rover", new Color(0.15f, 0.15f, 0.18f), 0.6f));
-        Object.DestroyImmediate(rover.GetComponent<Collider>());   // drives through the player instead of pushing
-        path.drone = rover.transform;
+
+        // The path turns the parent to face along the curve; the coin child is turned 90 degrees
+        // around Z so its flat sides face left/right, like a wheel rolling forward
+        var carrier = new GameObject("Rolling Coin").transform;
+        carrier.position = points[0];
+        path.drone = carrier;
+        var coin = Prim(PrimitiveType.Cylinder, "Coin", carrier, points[0], new Vector3(0.4f, 0.03f, 0.4f), gold);
+        coin.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
+        coin.GetComponent<Collider>().isTrigger = true;
+        coin.AddComponent<Rigidbody>().isKinematic = true;
+        coin.AddComponent<Coin>();
     }
 
     // Door: a hinge with an Animator. Walking into the trigger box plays DoorOpen.anim.
@@ -177,23 +173,26 @@ public static partial class CourtyardBuilder
         spot.spotAngle = 70f;
     }
 
-    // 8 gold coins standing on the ground (one is hidden behind the door)
+    // 7 gold coins standing on the ground (one is hidden behind the door) + 1 rolling coin.
+    // The standing coins sink/rise, spin and pulse (Spinner.cs).
     static void BuildCoins()
     {
         var gold = Lit("Gold", new Color(1f, 0.78f, 0.25f), 0.8f);
         gold.SetFloat("_Metallic", 1f);
         Vector3[] spots = { new Vector3(-6.5f, 0f, -6.5f), new Vector3(6.5f, 0f, -6.5f), new Vector3(-6.5f, 0f, 6.5f), new Vector3(6.5f, 0f, 6.5f),
-                            new Vector3(0f, 0f, -2.5f), new Vector3(5f, 0f, 1f), new Vector3(-5.5f, 0f, -1f), new Vector3(0f, 0f, 9.5f) };
+                            new Vector3(0f, 0f, -2.5f), new Vector3(-3f, 0f, -2.5f), new Vector3(0f, 0f, 9.5f) };
         var coins = new GameObject("Coins").transform;
         foreach (var spot in spots)
         {
-            // A flat cylinder turned on its edge: 0.4 m wide, its bottom touching the ground
-            var coin = Prim(PrimitiveType.Cylinder, "Coin", coins, spot + Vector3.up * 0.2f, new Vector3(0.4f, 0.03f, 0.4f), gold);
+            // A flat cylinder turned on its edge: 0.4 m wide, its bottom 2 cm into the ground
+            var coin = Prim(PrimitiveType.Cylinder, "Coin", coins, spot + Vector3.up * 0.18f, new Vector3(0.4f, 0.03f, 0.4f), gold);
             coin.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
             coin.GetComponent<Collider>().isTrigger = true;           // walk through it -> OnTriggerEnter
             coin.AddComponent<Rigidbody>().isKinematic = true;        // makes sure trigger events fire
             coin.AddComponent<Coin>();
+            coin.AddComponent<Spinner>();
         }
+        BuildRollingCoin(gold);
     }
 
     // States: Closed --("Open" trigger)--> Open. DoorOpen.anim turns the hinge 0 -> -100 degrees

@@ -62,6 +62,7 @@ public static partial class CourtyardBuilder
         var ui = new GameObject("UI");
         ui.AddComponent<PauseMenu>().actions = actions;
         var label = ui.AddComponent<OrreryLabel>();
+        label.actions = actions;
         label.moon = moon;
         label.cam = cam;
         ui.AddComponent<CoinCounter>();

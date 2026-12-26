@@ -1,14 +1,14 @@
 // Spinner.cs
-// Moves, rotates AND scales the crystal every frame, using Time.deltaTime so the speed
-// is the same at any frame rate. The crystal stands on its pillar: it sinks into the
-// pillar and rises back, so it is always touching it (never floating).
+// Moves, rotates AND scales a coin every frame, using Time.deltaTime so the speed is the
+// same at any frame rate. The coin stands on the ground: it sinks a little into the floor
+// and rises back, so it is always touching it (never floating).
 using UnityEngine;
 
 public class Spinner : MonoBehaviour
 {
-    public float sinkDepth = 0.2f;         // how far it sinks into the pillar (metres)
-    public float spinSpeed = 90f;          // degrees per second
-    public float pulse = 0.15f;            // +-15 % size
+    public float sinkDepth = 0.08f;        // how far it sinks into the floor (metres)
+    public float spinSpeed = 120f;         // degrees per second
+    public float pulse = 0.1f;             // +-10 % size
 
     Vector3 startPosition, startScale;
     float time;
