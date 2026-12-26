@@ -17,8 +17,8 @@
 A small walled courtyard at dusk. You control a rigged third-person character (Mixamo) and explore.
 In the middle stands a mechanical solar-system model (an orrery: Sun → Planet → Moon). Around the
 courtyard are a fountain with animated water and spray, a door that swings open when you walk up to it,
-a stack of crates you can click to knock over (with thuds and sparks), a pulsing floating crystal, a
-lantern (made in Blender) and a small drone that flies a Bézier loop overhead. Play time is about 3–5 minutes.
+a stack of crates you can click to knock over (with thuds and sparks), a pulsing crystal on a pillar, a
+lantern (made in Blender) and a small rover that drives a Bézier loop around the floor. Play time is about 3–5 minutes.
 There's no win condition: the goal is to explore and interact.
 
 Built with **Unity 6 LTS (6000.0.85f2), URP 17.0, WebGL**, Linear color space and the new Input System only.
@@ -40,6 +40,7 @@ Edit-mode renders (particles, runtime textures and the Mixamo animation aren't s
 |---|---|
 | W A S D / Arrow keys | Move (relative to the camera) |
 | Left Shift (hold) | Run |
+| Space | Jump |
 | Mouse | Look around (orbit camera) |
 | Left mouse button | Interact: knock a crate over / speed up a planet (aim with the `+` crosshair) |
 | C | Switch perspective ↔ orthographic top-down camera |
@@ -57,18 +58,18 @@ unless noted otherwise. GameObject names are the ones the builder creates.
 | **Transformations** |||||
 | 1 | [M] Hierarchy + local rotation | `Orrery/Sun/Planet/Moon` | `Scripts/Orbit.cs` | Each body spins its own `localRotation` (`*= Quaternion.AngleAxis`). Children sit at an offset, so a spinning parent carries them around: World(Moon) = M_Sun · M_Planet · M_Moon. Scale is inherited too. |
 | 2 | [M] localPosition vs world position | `UI` | `Scripts/OrreryLabel.cs` | Label next to the Moon: `localPosition` stays (1.6, 0, 0), `position` changes every frame. Placed with `Camera.WorldToScreenPoint`. |
-| 3 | [M] Translate + rotate + scale with `Time.deltaTime` | `Crystal` | `Scripts/Spinner.cs` | Bobs with sin(t), `Rotate(speed · dt)`, pulsing `localScale`. |
-| 4 | [M] Quaternion.Slerp toward the move direction | `Player` | `Scripts/PlayerController.cs` | `Slerp(current, LookRotation(direction), turnSpeed · dt)`. |
+| 3 | [M] Translate + rotate + scale with `Time.deltaTime` | `Crystal` | `Scripts/Spinner.cs` | Sinks into its pillar and rises back (sin(t)), `Rotate(speed · dt)`, pulsing `localScale`. |
+| 4 | [M] Quaternion.Slerp toward the move direction | `Player` | `Scripts/PlayerController.cs` | `Slerp(current, LookRotation(direction), turnSpeed · dt)`. Space jumps with v = √(2·g·h). |
 | 5 | [M] Camera `Quaternion.LookRotation` | `Main Camera` | `Scripts/CameraController.cs` | `LookRotation(player − camera)`; top-down: `LookRotation(down, forward)`. |
 | 6 | [B] Manual follow camera with vectors | `Main Camera` | `Scripts/CameraController.cs` | Offset from yaw/pitch with sin/cos, `pivot + direction · distance`, smoothed with `Lerp`. |
 | 7 | [M] Perspective ↔ orthographic at runtime (C) | `Main Camera` | `Scripts/CameraController.cs` | Toggles `Camera.orthographic` (another projection matrix) and moves above the player. |
 | **Modeling** |||||
 | 8 | [M] Own Blender model (UV-unwrapped, ~500 tris) | `Lantern` | `Models/Lantern.fbx` | Made in Blender, spec in `Models/README_Lantern.txt`. |
-| 9 | [M] Procedural mesh (Mesh API) | `Ground` | `Scripts/ProceduralTerrain.cs` | 57×57 vertex grid: `vertices`, `triangles` (2 per square, clockwise), `uv`, `RecalculateNormals()`. Height = Perlin × edge factor: flat inside the walls, steep hills outside. |
-| 10 | [M] Own cubic Bézier (De Casteljau) + Gizmos + follower | `Drone Path`, `Drone` | `Scripts/BezierPath.cs` | De Casteljau = Lerp three times. The way back uses mirrored handles (2·P3 − P2, 2·P0 − P1), so the loop has no corner. The drone faces along the curve. |
+| 9 | [M] Procedural mesh (Mesh API) | `Ground` | `Scripts/ProceduralTerrain.cs` | 65×65 vertex grid: `vertices`, `triangles` (2 per square, clockwise), `uv`, `RecalculateNormals()`. Height = Perlin × edge factor: flat inside the walls, low hills (up to ~4.5 m) outside. |
+| 10 | [M] Own cubic Bézier (De Casteljau) + Gizmos + follower | `Rover Path`, `Rover` | `Scripts/BezierPath.cs` | De Casteljau = Lerp three times. The way back uses mirrored handles (2·P3 − P2, 2·P0 − P1), so the loop has no corner. The rover drives along the floor, facing along the curve. |
 | **Texture mapping** |||||
 | 11 | [M] PBR: albedo + normal + metallic/smoothness + AO | `Lantern` | `Materials/Lantern.mat` (URP/Lit), `Textures/Lantern/` | Metallic in R and smoothness (1 − roughness) in A of one texture, as URP expects. Normal map imported as "Normal map"; data maps not sRGB. |
-| 12 | [M] Deliberate tiling / offset | `Ground` | `Materials/Floor.mat` | The ground is 28 m and one texture covers 2.15 m of real floor: **tiling 13** shows the tiles at real size. **Offset 0.5** puts the middle of a repeat under the orrery. |
+| 12 | [M] Deliberate tiling / offset | `Ground` | `Materials/Floor.mat` | The ground is 32 m and one texture covers 2.15 m of real floor: **tiling 15** shows the tiles at real size. **Offset 0.5** puts the middle of a repeat under the orrery. |
 | 13 | [M] Scrolling UVs | `Fountain/Water` | `Shaders/Water.shader` | `uv + speed · _Time.y`, two layers moving in opposite directions. |
 | 14 | [M] Procedural `Texture2D` at runtime | `Crate` ×3, `Water` | `Scripts/ProceduralTexture.cs` | Checkerboard (crates) or Perlin (water noise) set pixel by pixel in `Start()`, mipmapped, trilinear, mirrored wrap. |
 | 15 | [M] Panoramic skybox (CC0) + filtering/mipmaps | Lighting → Skybox | `Materials/Sky.mat`, `Textures/Skybox/Skybox.hdr` | Mipmaps off, bilinear, max 2048 (see below). |
@@ -78,12 +79,12 @@ unless noted otherwise. GameObject names are the ones the builder creates.
 | **Rendering** |||||
 | 18 | [M] Directional + point + spot, real-time shadows, tuned bias | `Moon`, `Lantern Light`, `Door Light` | `Editor/CourtyardBuilder.Helpers.cs` → `MakeLight` | Own bias / normal bias per light; acne vs Peter Panning explained below and in the code. |
 | 19 | [M] Mixed lighting + baked lightmaps on static walls | `Walls`, `Ground`, props | `Scenes/Lighting.lighting` | Mixed lights, **Baked Indirect**: bounce light baked, direct light and shadows real-time. |
-| 20 | [M] Light Probe Group | `Light Probes` | – | 18 probes (3×3 × 2 heights) light the moving objects. |
+| 20 | [M] Light Probe Group | `Light Probes` | – | 18 probes (3×3 × 2 heights) light the moving objects (player, crates, orrery, rover). |
 | 21 | [M] Reflection Probe | `Reflection Probe` (fountain) | – | Baked cube map, used by the water's Fresnel rim. |
 | 22 | [M] Post-processing: ACES, bloom, vignette | `Post Processing` | `Scenes/PostFX.asset` | Global Volume. Bloom picks up the emissive sun and crystal. |
 | 23 | [M] Anti-aliasing | `Main Camera` | – | FXAA on the URP camera; MSAA off. |
 | 24 | [M] Physics.Raycast from the camera | `Main Camera` | `Scripts/ClickInteractor.cs` | Left click → ray through the screen centre → `Crate.Hit` (AddForceAtPosition) or `Orbit.SpeedUp`. |
-| 25 | [M] Occlusion culling + static flags | Walls (Occluder + Occludee), props (Occludee) | `Tools > Bake Lighting and Occlusion` | Moving objects (door, crates, orrery, player, drone) are not static. |
+| 25 | [M] Occlusion culling + static flags | Walls (Occluder + Occludee), props (Occludee) | `Tools > Bake Lighting and Occlusion` | Moving objects (door, crates, orrery, player, rover, crystal) are not static. |
 | 26 | [M] ≥ 30 FPS in WebGL | – | `Tools > Configure Project` | Small scene, small lightmaps (10 texels/m), shadow distance 40 m, FXAA, static batching. |
 | **Animation & simulation** |||||
 | 27 | [M] Door: ease-in-out .anim + Animator + trigger | `Door Hinge`, `Door Trigger` | `Animations/DoorOpen.anim`, `DoorController.controller`, `Scripts/DoorTrigger.cs` | `AnimationCurve.EaseInOut` 0 → −100° in 1.5 s. Closed → Open on the "Open" trigger. |
@@ -91,7 +92,7 @@ unless noted otherwise. GameObject names are the ones the builder creates.
 | 29 | [M] Rigidbody + gravity, `OnCollisionEnter`, `OnTriggerEnter` | `Crate` ×3, `Door Trigger` | `Scripts/Crate.cs`, `Scripts/DoorTrigger.cs` | Thud on impact > 1 m/s; the trigger opens the door. |
 | 30 | [M] Particles: fountain spray + sparks | `Fountain/Spray`, `Sparks` | builder → `Particles` | Looping cone with gravity; sparks `Emit(30)` where a crate is hit. |
 | **Interaction** |||||
-| 31 | [M] Input System actions asset | – | `Input/Controls.inputactions` | Move (WASD/arrows), Run (Shift), Look (mouse), Interact (LMB), CameraMode (C), Pause (Esc/P). |
+| 31 | [M] Input System actions asset | – | `Input/Controls.inputactions` | Move (WASD/arrows), Run (Shift), Jump (Space), Look (mouse), Interact (LMB), CameraMode (C), Pause (Esc/P). |
 | 32 | [M] Main menu + pause menu | `Menu` (MainMenu scene), `UI` | `Scripts/MainMenu.cs`, `Scripts/PauseMenu.cs` | Start / Controls / Quit; Resume / Restart / Main Menu. `Time.timeScale = 0` pauses. |
 | 33 | [M] Audio: CC0 music + SFX | `Main Camera`, `Crate` | `Audio/Music.ogg`, `Audio/Thud.ogg` | Looping 2D music; 3D thud on crate impacts. |
 | **Tooling** |||||
@@ -122,7 +123,7 @@ pitch clamped to −10…60°, so the gimbal-lock singularity at ±90° is never
   needed, and at the u = 0/1 wrap seam mipmaps make the GPU pick a tiny mip level, which shows a line in the sky.
   *Bilinear* filtering (with no mips there's nothing for trilinear to blend). *Max size 2048*: enough for a browser
   window and keeps the WebGL download small.
-- **Floor tiles:** *mipmaps on* (Unity's default) so the 13× repeated texture doesn't shimmer or show moiré in the distance.
+- **Floor tiles:** *mipmaps on* (Unity's default) so the 15× repeated texture doesn't shimmer or show moiré in the distance.
 - **Runtime textures (crates, water):** mipmaps + *trilinear* (blends between mip levels) + *anisotropic 4×* (sharp at
   grazing angles) + *mirrored wrap* (edges always line up, so the scrolling water noise has no seams).
 - **Data textures** (normal, metallic/smoothness, AO) are imported as *not sRGB* because they hold numbers, not colours.

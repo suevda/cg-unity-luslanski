@@ -10,11 +10,11 @@
 ## 2. Transformations
 - Orrery hierarchy Sun → Planet → Moon (`Orbit.cs`): local rotation, parent carries child
 - Live label: Moon localPosition (constant) vs world position (changing)
-- `Spinner.cs`: translate + rotate + scale with `Time.deltaTime`
+- `Spinner.cs`: crystal sinks/rises, rotates and scales with `Time.deltaTime`
 - Matrix composition: World = M_Sun · M_Planet · M_Moon
 
 ## 3. Quaternions & camera
-- Player turns with `Quaternion.Slerp`, frame-rate independent t = 1 − e^(−k·dt)
+- Player turns with `Quaternion.Slerp`; Space jumps (v = √(2gh))
 - Camera aims with `Quaternion.LookRotation`; manual follow camera from vectors (spherical → Cartesian)
 - Gimbal lock: why Euler interpolation fails and quaternions don't
 - C: perspective ↔ orthographic projection at runtime (demo)
@@ -22,7 +22,7 @@
 ## 4. Modeling
 - Blender lantern: ~500 tris, seams + UV unwrap (screenshot of the UV editor)
 - `ProceduralTerrain.cs`: Mesh API vertices / triangles / normals / UVs, Perlin × edge mask
-- `BezierPath.cs`: De Casteljau = repeated Lerp, mirrored handles → C1 loop, Gizmos
+- `BezierPath.cs`: De Casteljau = repeated Lerp, mirrored handles → C1 loop, Gizmos, rover follows it
 
 ## 5. Texture mapping
 - PBR lantern: albedo, normal, metallic/smoothness (packed R/A), AO

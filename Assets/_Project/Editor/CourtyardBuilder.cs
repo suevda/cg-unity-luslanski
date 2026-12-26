@@ -73,9 +73,9 @@ public static partial class CourtyardBuilder
         floor.SetTexture("_BaseMap", Load<Texture>("Textures/Floor/Floor_Color.png"));
         floor.SetTexture("_BumpMap", Load<Texture>("Textures/Floor/Floor_Normal.png"));
         floor.EnableKeyword("_NORMALMAP");
-        // Tiling 13: the ground is 28 m and one texture covers 2.15 m of real floor -> 28 / 2.15 = 13.
+        // Tiling 15: the ground is 32 m and one texture covers 2.15 m of real floor -> 32 / 2.15 = 15.
         // Offset 0.5: the middle of a texture repeat (not its edge) is under the orrery.
-        floor.SetTextureScale("_BaseMap", new Vector2(13f, 13f));
+        floor.SetTextureScale("_BaseMap", new Vector2(15f, 15f));
         floor.SetTextureOffset("_BaseMap", new Vector2(0.5f, 0.5f));
 
         var ground = new GameObject("Ground");
@@ -94,6 +94,10 @@ public static partial class CourtyardBuilder
         Wall(walls, new Vector3(-4.625f, 1.5f, 8f), new Vector3(7.25f, 3f, 0.5f), stone);   // north, left of door
         Wall(walls, new Vector3(4.625f, 1.5f, 8f), new Vector3(7.25f, 3f, 0.5f), stone);    // north, right of door
         Wall(walls, new Vector3(0f, 2.7f, 8f), new Vector3(2f, 0.6f, 0.5f), stone);         // above the door
+        // Small dead-end alcove behind the door, so the player can't walk out into the hills
+        Wall(walls, new Vector3(0f, 1.5f, 11f), new Vector3(4.5f, 3f, 0.5f), stone);        // alcove back
+        Wall(walls, new Vector3(-2f, 1.5f, 9.5f), new Vector3(0.5f, 3f, 3f), stone);        // alcove left
+        Wall(walls, new Vector3(2f, 1.5f, 9.5f), new Vector3(0.5f, 3f, 3f), stone);         // alcove right
 
         // Moonlight. Every light gets its own shadow bias (see MakeLight in the Helpers file).
         RenderSettings.sun = MakeLight("Moon", LightType.Directional, new Color(0.62f, 0.7f, 1f), 0.9f,

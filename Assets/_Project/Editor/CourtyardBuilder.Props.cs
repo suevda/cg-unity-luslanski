@@ -28,7 +28,7 @@ public static partial class CourtyardBuilder
     static void BuildFountain()
     {
         var fountain = new GameObject("Fountain").transform;
-        fountain.position = new Vector3(-4f, 0f, 3f);
+        fountain.position = new Vector3(-3.5f, 0f, 2.5f);
         var basin = Prim(PrimitiveType.Cylinder, "Basin", fountain, new Vector3(0f, 0.35f, 0f), new Vector3(2.4f, 0.35f, 2.4f), stone);
         GameObjectUtility.SetStaticEditorFlags(basin, StaticFlags);
 
@@ -111,7 +111,7 @@ public static partial class CourtyardBuilder
         emission.enabled = false;   // only Crate.Hit() emits sparks
 
         var crateMat = Lit("Crate", Color.white, 0.2f);
-        Vector3[] positions = { new Vector3(3.6f, 0.41f, -4f), new Vector3(4.4f, 0.41f, -4f), new Vector3(4f, 1.22f, -4f) };
+        Vector3[] positions = { new Vector3(2.6f, 0.41f, -2.5f), new Vector3(3.4f, 0.41f, -2.5f), new Vector3(3f, 1.22f, -2.5f) };
         foreach (var position in positions)
         {
             var crate = Prim(PrimitiveType.Cube, "Crate", null, position, Vector3.one * 0.8f, crateMat);
@@ -124,24 +124,24 @@ public static partial class CourtyardBuilder
         }
     }
 
-    // Glowing crystal that bobs, spins and pulses (Spinner.cs) above a pillar
+    // Glowing crystal standing on a pillar; it sinks/rises, spins and pulses (Spinner.cs)
     static void BuildCrystal()
     {
-        var pillar = Prim(PrimitiveType.Cylinder, "Pillar", null, new Vector3(-4f, 0.6f, -4f), new Vector3(0.5f, 0.6f, 0.5f), stone);
+        var pillar = Prim(PrimitiveType.Cylinder, "Pillar", null, new Vector3(-3f, 0.6f, -2.5f), new Vector3(0.5f, 0.6f, 0.5f), stone);
         GameObjectUtility.SetStaticEditorFlags(pillar, StaticFlags);
         var glow = Lit("Crystal", new Color(0.3f, 0.9f, 1f), 0.9f);
         glow.EnableKeyword("_EMISSION");
         glow.SetColor("_EmissionColor", new Color(0.3f, 1.6f, 2.2f));   // brighter than 1 -> bloom
-        var crystal = Prim(PrimitiveType.Cube, "Crystal", null, new Vector3(-4f, 2f, -4f), new Vector3(0.3f, 0.55f, 0.3f), glow);
-        crystal.transform.rotation = Quaternion.Euler(0f, 0f, 45f);
+        // Pillar top is at 1.2 m; the crystal (0.55 m tall) starts slightly sunk into it
+        var crystal = Prim(PrimitiveType.Cube, "Crystal", null, new Vector3(-3f, 1.42f, -2.5f), new Vector3(0.3f, 0.55f, 0.3f), glow);
         crystal.AddComponent<Spinner>();
     }
 
-    // Drone that flies around a Bezier loop (BezierPath.cs)
+    // Small rover that drives around a Bezier loop on the floor (BezierPath.cs)
     static void BuildDrone()
     {
-        var path = new GameObject("Drone Path").AddComponent<BezierPath>();
-        Vector3[] points = { new Vector3(-5f, 4f, 0f), new Vector3(-5f, 5.5f, 6f), new Vector3(5f, 3f, 6f), new Vector3(5f, 4f, 0f) };
+        var path = new GameObject("Rover Path").AddComponent<BezierPath>();
+        Vector3[] points = { new Vector3(-6.5f, 0.15f, 0f), new Vector3(-6.5f, 0.15f, 7f), new Vector3(6.5f, 0.15f, 7f), new Vector3(6.5f, 0.15f, 0f) };
         var controls = new Transform[4];
         for (int i = 0; i < 4; i++)
         {
@@ -150,9 +150,9 @@ public static partial class CourtyardBuilder
             controls[i].position = points[i];
         }
         path.p0 = controls[0]; path.p1 = controls[1]; path.p2 = controls[2]; path.p3 = controls[3];
-        var drone = Prim(PrimitiveType.Cube, "Drone", null, points[0], new Vector3(0.45f, 0.12f, 0.45f), Lit("Drone", new Color(0.15f, 0.15f, 0.18f), 0.6f));
-        Object.DestroyImmediate(drone.GetComponent<Collider>());   // so it never blocks clicks
-        path.drone = drone.transform;
+        var rover = Prim(PrimitiveType.Cube, "Rover", null, points[0], new Vector3(0.4f, 0.2f, 0.6f), Lit("Rover", new Color(0.15f, 0.15f, 0.18f), 0.6f));
+        Object.DestroyImmediate(rover.GetComponent<Collider>());   // drives through the player instead of pushing
+        path.drone = rover.transform;
     }
 
     // Door: a hinge with an Animator. Walking into the trigger box plays DoorOpen.anim.
@@ -171,8 +171,8 @@ public static partial class CourtyardBuilder
         trigger.AddComponent<Rigidbody>().isKinematic = true;   // makes sure trigger events fire
         trigger.AddComponent<DoorTrigger>().door = hinge.GetComponent<Animator>();
 
-        var spot = MakeLight("Door Light", LightType.Spot, new Color(1f, 0.9f, 0.75f), 6f,
-                             new Vector3(0f, 3.6f, 6.2f), Quaternion.Euler(65f, 0f, 0f), 0.3f, 0.4f);
+        var spot = MakeLight("Door Light", LightType.Spot, new Color(1f, 0.9f, 0.75f), 3f,
+                             new Vector3(0f, 3.6f, 5f), Quaternion.Euler(55f, 0f, 0f), 0.3f, 0.4f);
         spot.range = 9f;
         spot.spotAngle = 70f;
     }

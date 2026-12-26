@@ -1,16 +1,16 @@
 // ProceduralTerrain.cs
 // Builds the ground mesh with the Mesh API: a grid of vertices, two triangles per square,
 // normals and UVs. Height = Perlin noise, but only near the edges: the middle stays flat
-// for the courtyard and the edges rise into steep hills (too steep to climb).
+// for the courtyard and the edges rise into low hills.
 using UnityEngine;
 
 [RequireComponent(typeof(MeshFilter), typeof(MeshCollider))]
 public class ProceduralTerrain : MonoBehaviour
 {
-    public float size = 28f;          // metres per side
-    public int resolution = 56;       // squares per side (0.5 m each)
-    public float flatHalfSize = 8.5f; // flat inside this distance from the centre (walls are at 8)
-    public float hillHeight = 6f;
+    public float size = 32f;          // metres per side
+    public int resolution = 64;       // squares per side (0.5 m each)
+    public float flatHalfSize = 11.5f;// flat inside this distance from the centre (courtyard + door alcove)
+    public float hillHeight = 3f;     // hills reach about 1.5x this at the very edge
     public float noiseScale = 0.2f;
 
     public Mesh Build()

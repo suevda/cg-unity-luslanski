@@ -1,13 +1,13 @@
 // BezierPath.cs
 // My own cubic Bezier curve, evaluated with De Casteljau's algorithm (Lerp, Lerp, Lerp).
 // Segment 1 goes P0 -> P3. Segment 2 comes back P3 -> P0 with mirrored handles,
-// so the loop has no corner. The drone flies around it forever; Gizmos draw it in the Scene view.
+// so the loop has no corner. A small rover drives around it forever; Gizmos draw it in the Scene view.
 using UnityEngine;
 
 public class BezierPath : MonoBehaviour
 {
     public Transform p0, p1, p2, p3;     // control points
-    public Transform drone;
+    public Transform drone;              // the object that follows the curve (the rover)
     public float secondsPerLoop = 12f;
     float t;
 
