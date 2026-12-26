@@ -27,13 +27,16 @@ Custom shaders are hand-written HLSL (no Shader Graph). The whole scene is gener
 
 ## Screenshots
 
-Edit-mode renders (particles, runtime textures and the Mixamo animation aren't shown).
+Edit-mode renders (particles and runtime textures such as the crate checkerboard aren't shown).
 
 | | |
 |---|---|
 | ![Overview](docs/screenshots/overview.png) | ![Orrery](docs/screenshots/orrery.png) |
-| ![Fountain](docs/screenshots/fountain.png) | ![Top-down](docs/screenshots/topdown.png) |
-| ![Door](docs/screenshots/door.png) | ![Gameplay GIF](docs/screenshots/gameplay.gif) *(GIF placeholder: record one from the demo video)* |
+| ![Fountain](docs/screenshots/fountain.png) | ![Top-down view (C)](docs/screenshots/topdown.png) |
+| ![Courtyard door](docs/screenshots/door.png) | ![Outer door and hills](docs/screenshots/outside.png) |
+| ![Mixamo character walking](docs/screenshots/character.png) | ![Lantern](docs/screenshots/lantern.png) |
+
+![Gameplay GIF](docs/screenshots/gameplay.gif) *(GIF placeholder: record one from the demo video)*
 
 ## Controls
 
