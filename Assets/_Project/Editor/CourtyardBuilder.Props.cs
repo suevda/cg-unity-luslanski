@@ -151,26 +151,37 @@ public static partial class CourtyardBuilder
         coin.AddComponent<Coin>();
     }
 
-    // Door: a hinge with an Animator. Walking into the trigger box plays DoorOpen.anim.
+    // Two doors that share one Animator Controller: the courtyard door, and the outer door at the
+    // back of the small room behind it, which opens onto the terrain.
     static void BuildDoor()
     {
-        var hinge = new GameObject("Door Hinge");
-        hinge.transform.position = new Vector3(-1f, 0f, 8f);             // left edge of the doorway
-        Prim(PrimitiveType.Cube, "Door", hinge.transform, new Vector3(1f, 1.2f, 0f), new Vector3(1.96f, 2.38f, 0.12f), Lit("Wood", new Color(0.4f, 0.25f, 0.14f), 0.25f));
-        hinge.AddComponent<Animator>().runtimeAnimatorController = CreateDoorController();
-
-        var trigger = new GameObject("Door Trigger");
-        trigger.transform.position = new Vector3(0f, 1f, 6.6f);
-        var box = trigger.AddComponent<BoxCollider>();
-        box.isTrigger = true;
-        box.size = new Vector3(3f, 2f, 2.5f);
-        trigger.AddComponent<Rigidbody>().isKinematic = true;   // makes sure trigger events fire
-        trigger.AddComponent<DoorTrigger>().door = hinge.GetComponent<Animator>();
+        var controller = CreateDoorController();
+        var wood = Lit("Wood", new Color(0.4f, 0.25f, 0.14f), 0.25f);   // made once, shared by both doors
+        MakeDoor("Door", new Vector3(-1f, 0f, 8f), new Vector3(0f, 1f, 6.6f), new Vector3(3f, 2f, 2.5f), controller, wood);
+        MakeDoor("Outer Door", new Vector3(-1f, 0f, 11f), new Vector3(0f, 1f, 10f), new Vector3(2.5f, 2f, 1.5f), controller, wood);
 
         var spot = MakeLight("Door Light", LightType.Spot, new Color(1f, 0.9f, 0.75f), 3f,
                              new Vector3(0f, 3.6f, 5f), Quaternion.Euler(55f, 0f, 0f), 0.3f, 0.4f);
         spot.range = 9f;
         spot.spotAngle = 70f;
+    }
+
+    // A door = a hinge with an Animator. Walking into the trigger box plays DoorOpen.anim.
+    static void MakeDoor(string name, Vector3 hingePosition, Vector3 triggerPosition, Vector3 triggerSize, AnimatorController controller, Material wood)
+    {
+        var hinge = new GameObject(name + " Hinge");
+        hinge.transform.position = hingePosition;                        // left edge of the doorway
+        Prim(PrimitiveType.Cube, name, hinge.transform, new Vector3(1f, 1.2f, 0f), new Vector3(1.96f, 2.38f, 0.12f), wood);
+        var animator = hinge.AddComponent<Animator>();
+        animator.runtimeAnimatorController = controller;
+
+        var trigger = new GameObject(name + " Trigger");
+        trigger.transform.position = triggerPosition;
+        var box = trigger.AddComponent<BoxCollider>();
+        box.isTrigger = true;
+        box.size = triggerSize;
+        trigger.AddComponent<Rigidbody>().isKinematic = true;   // makes sure trigger events fire
+        trigger.AddComponent<DoorTrigger>().door = animator;
     }
 
     // 7 gold coins standing on the ground (one is hidden behind the door) + 1 rolling coin.

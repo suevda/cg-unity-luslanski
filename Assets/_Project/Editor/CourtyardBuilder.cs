@@ -84,6 +84,18 @@ public static partial class CourtyardBuilder
         Save(ground.AddComponent<ProceduralTerrain>().Build(), "Models/Ground.asset");
         GameObjectUtility.SetStaticEditorFlags(ground, StaticFlags);
 
+        // Invisible walls at the edge of the ground, so the player can't walk off the end of the world
+        var edges = new GameObject("World Edge").transform;
+        foreach (var (position, size) in new[] {
+            (new Vector3(0f, 5f, 15.75f), new Vector3(32f, 10f, 0.5f)), (new Vector3(0f, 5f, -15.75f), new Vector3(32f, 10f, 0.5f)),
+            (new Vector3(15.75f, 5f, 0f), new Vector3(0.5f, 10f, 32f)), (new Vector3(-15.75f, 5f, 0f), new Vector3(0.5f, 10f, 32f)) })
+        {
+            var edge = new GameObject("Edge").transform;
+            edge.SetParent(edges);
+            edge.position = position;
+            edge.gameObject.AddComponent<BoxCollider>().size = size;   // a collider with no renderer = invisible wall
+        }
+
         // Walls: 16 x 16 m, 3 m high, with a doorway in the north wall. Walls also block the view (Occluder).
         stone = Lit("Stone", new Color(0.5f, 0.46f, 0.42f), 0.15f);   // shared with the props
         var walls = new GameObject("Walls").transform;
@@ -93,8 +105,10 @@ public static partial class CourtyardBuilder
         Wall(walls, new Vector3(-4.625f, 1.5f, 8f), new Vector3(7.25f, 3f, 0.5f), stone);   // north, left of door
         Wall(walls, new Vector3(4.625f, 1.5f, 8f), new Vector3(7.25f, 3f, 0.5f), stone);    // north, right of door
         Wall(walls, new Vector3(0f, 2.7f, 8f), new Vector3(2f, 0.6f, 0.5f), stone);         // above the door
-        // Small dead-end alcove behind the door, so the player can't walk out into the hills
-        Wall(walls, new Vector3(0f, 1.5f, 11f), new Vector3(4.5f, 3f, 0.5f), stone);        // alcove back
+        // Small room behind the door, with a second door in its back wall that leads out onto the terrain
+        Wall(walls, new Vector3(-1.625f, 1.5f, 11f), new Vector3(1.25f, 3f, 0.5f), stone);  // room back, left of door
+        Wall(walls, new Vector3(1.625f, 1.5f, 11f), new Vector3(1.25f, 3f, 0.5f), stone);   // room back, right of door
+        Wall(walls, new Vector3(0f, 2.7f, 11f), new Vector3(2f, 0.6f, 0.5f), stone);        // above the outer door
         Wall(walls, new Vector3(-2f, 1.5f, 9.5f), new Vector3(0.5f, 3f, 3f), stone);        // alcove left
         Wall(walls, new Vector3(2f, 1.5f, 9.5f), new Vector3(0.5f, 3f, 3f), stone);         // alcove right
 

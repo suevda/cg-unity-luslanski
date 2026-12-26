@@ -90,7 +90,7 @@ unless noted otherwise. GameObject names are the ones the builder creates.
 | 25 | [M] Occlusion culling + static flags | Walls (Occluder + Occludee), props (Occludee) | `Tools > Bake Lighting and Occlusion` | Moving objects (door, crates, orrery, player, coins) are not static. |
 | 26 | [M] ≥ 30 FPS in WebGL | – | `Tools > Configure Project` | Small scene, small lightmaps (10 texels/m), shadow distance 40 m, FXAA, static batching. |
 | **Animation & simulation** |||||
-| 27 | [M] Door: ease-in-out .anim + Animator + trigger | `Door Hinge`, `Door Trigger` | `Animations/DoorOpen.anim`, `DoorController.controller`, `Scripts/DoorTrigger.cs` | `AnimationCurve.EaseInOut` 0 → −100° in 1.5 s. Closed → Open on the "Open" trigger. |
+| 27 | [M] Door: ease-in-out .anim + Animator + trigger | `Door Hinge`, `Door Trigger` (+ `Outer Door Hinge`, `Outer Door Trigger`) | `Animations/DoorOpen.anim`, `DoorController.controller`, `Scripts/DoorTrigger.cs` | `AnimationCurve.EaseInOut` 0 → −100° in 1.5 s. Closed → Open on the "Open" trigger. Both doors share the controller: the outer one leads out onto the hills. |
 | 28 | [M] Mixamo: Idle → Walk → Run 1D blend tree | `Player` | `Animations/PlayerAnimator.controller` | Humanoid rig, `Speed` thresholds 0 / 2 / 5 m/s = walkSpeed / runSpeed. |
 | 29 | [M] Rigidbody + gravity, `OnCollisionEnter`, `OnTriggerEnter` | `Crate` ×3, `Door Trigger` | `Scripts/Crate.cs`, `Scripts/DoorTrigger.cs` | Thud on impact > 1 m/s; the trigger opens the door. |
 | 30 | [M] Particles: fountain spray + sparks | `Fountain/Spray`, `Sparks` | builder → `Particles` | Looping cone with gravity; sparks `Emit(30)` where a crate is hit. |
