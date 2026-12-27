@@ -6,9 +6,9 @@
 
 | | |
 |---|---|
-| Live WebGL build | `https://<github-username>.github.io/cg-unity-luslanski/` *(placeholder)* |
+| Live WebGL build | https://suevda.github.io/cg-unity-luslanski/ |
 | Demo video (2–3 min) | `<YouTube / Drive link>` *(placeholder)* |
-| Release v1.0 (Windows build) | `https://github.com/<github-username>/cg-unity-luslanski/releases/tag/v1.0` *(placeholder)* |
+| Release v1.0 (Windows build) | https://github.com/suevda/cg-unity-luslanski/releases/tag/v1.0 |
 
 ---
 
